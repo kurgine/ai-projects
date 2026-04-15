@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Projects — AmzBees</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #09090b;
+  --surface:  #111113;
+  --border:   #1f1f23;
+  --accent:   #ff6b2b;
+  --accent2:  #c94d0f;
+  --text:     #d4d0c8;
+  --muted:    #9e9a8e;
+  --serif:    'Cormorant Garamond', Georgia, serif;
+  --mono:     'Syne Mono', 'Courier New', monospace;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:9999;
+}
+.header {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 72px 48px 56px;
+  position: relative;
+  animation: reveal 1s ease both;
+}
+.header-eyebrow { display:flex; align-items:center; gap:16px; margin-bottom:36px; }
+.pill { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; border:1px solid var(--accent2); color:var(--accent); padding:5px 12px; }
+.dot-sep { width:4px; height:4px; border-radius:50%; background:var(--muted); }
+.eyebrow-text { font-size:10px; letter-spacing:0.2em; color:var(--muted); text-transform:uppercase; }
+.title-block { position:relative; }
+.title-block h1 { font-family:var(--serif); font-weight:300; font-size:clamp(64px,10vw,140px); line-height:0.88; letter-spacing:-0.03em; }
+.title-block h1 .italic { font-style:italic; color:var(--accent); }
+.title-watermark { position:absolute; right:0; top:-20px; font-family:var(--serif); font-size:clamp(100px,18vw,220px); color:#101012; line-height:1; pointer-events:none; user-select:none; letter-spacing:-0.04em; font-weight:600; }
+.header-meta { margin-top:40px; display:flex; gap:40px; align-items:center; }
+.meta-item { font-size:10px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; }
+.meta-item strong { color:var(--text); font-weight:400; }
+.header-line { position:absolute; bottom:0; left:48px; right:48px; height:1px; background:linear-gradient(90deg,var(--accent2) 0%,var(--border) 60%,transparent 100%); }
+.main { max-width:1100px; margin:0 auto; padding:0 48px 120px; }
+.project { border-bottom:1px solid var(--border); position:relative; animation:slideUp 0.5s ease both; }
+.project:nth-child(1){animation-delay:0.08s}
+.project:nth-child(2){animation-delay:0.13s}
+.project:nth-child(3){animation-delay:0.18s}
+.project:nth-child(4){animation-delay:0.23s}
+.project:nth-child(5){animation-delay:0.28s}
+.project:nth-child(6){animation-delay:0.33s}
+.project:nth-child(7){animation-delay:0.38s}
+.project:nth-child(8){animation-delay:0.43s}
+.project:nth-child(9){animation-delay:0.48s}
+.project:nth-child(10){animation-delay:0.53s}
+.project::before { content:''; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--accent); transform:scaleY(0); transform-origin:top; transition:transform 0.35s cubic-bezier(0.4,0,0.2,1); }
+.project.open::before { transform:scaleY(1); }
+.trigger { display:grid; grid-template-columns:80px 1fr auto; align-items:center; gap:32px; padding:32px 0 32px 24px; cursor:pointer; user-select:none; transition:background 0.15s; }
+.trigger:hover { background:rgba(255,107,43,0.02); }
+.num { font-family:var(--serif); font-size:42px; font-weight:300; font-style:italic; color:var(--border); line-height:1; transition:color 0.3s; letter-spacing:-0.02em; }
+.project.open .num, .trigger:hover .num { color:var(--accent2); }
+.trigger-right { display:flex; flex-direction:column; gap:6px; }
+.project-title { font-family:var(--serif); font-size:clamp(20px,2.8vw,30px); font-weight:300; letter-spacing:-0.01em; line-height:1.15; transition:color 0.2s; }
+.project.open .project-title { color:var(--accent); }
+.project-sub { font-size:10px; letter-spacing:0.18em; color:var(--muted); text-transform:uppercase; display:none; }
+.project.open .project-sub { display:block; }
+.toggle-btn { width:36px; height:36px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:20px; line-height:1; flex-shrink:0; transition:border-color 0.25s,color 0.25s,transform 0.35s cubic-bezier(0.4,0,0.2,1),background 0.25s; }
+.project.open .toggle-btn { transform:rotate(45deg); border-color:var(--accent); color:var(--accent); background:rgba(255,107,43,0.05); }
+.body { display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.45s cubic-bezier(0.4,0,0.2,1); }
+.project.open .body { grid-template-rows:1fr; }
+.body-inner { overflow:hidden; }
+.content { padding:0 0 48px 136px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:40px 48px; }
+.block h3 { font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.block p { color:#c8c4b8; margin-bottom:10px; font-size:13px; }
+.block ul { list-style:none; }
+.block ul li { padding:4px 0 4px 18px; position:relative; color:#c8c4b8; font-size:12.5px; line-height:1.65; }
+.block ul li::before { content:'›'; position:absolute; left:0; color:var(--accent2); font-size:14px; line-height:1.5; }
+.note { grid-column:1/-1; border-left:2px solid var(--accent2); padding:10px 16px; font-size:11px; color:var(--accent2); background:rgba(255,107,43,0.03); letter-spacing:0.05em; }
+footer { max-width:1100px; margin:0 auto; padding:32px 48px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); }
+footer .accent { color:var(--accent2); }
+@keyframes reveal { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@media(max-width:680px){
+  .header,.main{padding-left:20px;padding-right:20px}
+  .header-line{left:20px;right:20px}
+  .content{padding-left:24px;grid-template-columns:1fr}
+  .trigger{padding-left:16px;grid-template-columns:56px 1fr auto;gap:16px}
+  .num{font-size:28px}
+  footer{flex-direction:column;gap:8px;padding:24px 20px}
+  .header-meta{flex-direction:column;gap:8px}
+  .title-watermark{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-eyebrow">
+    <span class="pill">AmzBees Internal</span>
+    <span class="dot-sep"></span>
+    <span class="eyebrow-text">AI Division</span>
+  </div>
+  <div class="title-block">
+    <h1>AI<br><span class="italic">Projects</span></h1>
+    <span class="title-watermark">AI</span>
+  </div>
+  <div class="header-meta">
+    <div class="meta-item"><strong>10</strong> active projects</div>
+    <div class="meta-item">AI development &amp; automation</div>
+  </div>
+  <div class="header-line"></div>
+</header>
+
+<main class="main">
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">01</span>
+      <div class="trigger-right">
+        <span class="project-title">Data Infrastructure &amp; Synchronisation</span>
+        <span class="project-sub">Infrastructure</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Three Storage Levels</h3><ul><li>Cloud (Google Drive) — accessible anywhere, auto-sync, shared files</li><li>Office server — shared physical drive configured as virtual drive over network</li><li>Local machine — each team member holds their own portion locally</li></ul></div>
+      <div class="block"><h3>Open Questions</h3><ul><li>What lives where: cloud vs server vs local</li><li>How Claude accesses data from each level</li><li>Shared access solution for multi-member files</li></ul></div>
+      <div class="block"><h3>Sync Hygiene</h3><ul><li>Define sync rules per project</li><li>When and how files sync between all three levels</li><li>Conflict prevention and data loss protection</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">02</span>
+      <div class="trigger-right">
+        <span class="project-title">24/7 Agent Infrastructure</span>
+        <span class="project-sub">Infrastructure</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>What Needs to Run Continuously</h3><ul><li>Recurring agent tasks</li><li>Database operations and syncing</li><li>Knowledge base maintenance and updates</li><li>Scheduled jobs of all kinds</li></ul></div>
+      <div class="block"><h3>Starting Point</h3><ul><li>Dedicated always-on office machine is an acceptable start</li><li>As agents grow, single machine becomes a critical vulnerability</li><li>Migration to cloud or serious dedicated server must be planned in advance</li></ul></div>
+      <div class="block"><h3>Open Questions</h3><ul><li>What recurring tasks exist and what are their requirements</li><li>Cloud server options vs dedicated machine at agency scale</li><li>Who manages and maintains the infrastructure</li><li>How agents access local data from a remote server</li><li>Cost model: VPS, managed cloud (AWS/GCP/Azure), or other</li><li>Security, credentials management, monitoring</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">03</span>
+      <div class="trigger-right">
+        <span class="project-title">Amazon Knowledge Base</span>
+        <span class="project-sub">Knowledge Management</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Official Sources</h3><ul><li>All Amazon help pages</li><li>Amazon forums and technical issues</li><li>All official Amazon documentation and resolutions</li></ul></div>
+      <div class="block"><h3>Unofficial Sources</h3><ul><li>Podcasts, YouTube, LinkedIn, Instagram</li><li>Courses, teachings, summits</li><li>Any source with genuine value</li></ul></div>
+      <div class="block"><h3>Organisation</h3><ul><li>Tags: official vs unofficial, clearly separated</li><li>Check integrity, currency, and changes continuously</li><li>Contradictions: link conflicting facts, preserve both versions</li><li>Breaking news tracking</li></ul></div>
+      <div class="block"><h3>Team Access</h3><ul><li>Agents must have access to the knowledge base</li><li>Smart agent answers questions — no raw file browsing required</li><li>Connected to all projects, especially decision-making</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">04</span>
+      <div class="trigger-right">
+        <span class="project-title">Individual Brand Knowledge Bases</span>
+        <span class="project-sub">Knowledge Management</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Historical Data</h3><ul><li>Weekly, monthly, and longer-term snapshots</li><li>Data stored with timestamps to track history and changes</li></ul></div>
+      <div class="block"><h3>Live Data</h3><ul><li>Connected to Amazon API</li><li>Data pulled and stored automatically on an ongoing basis</li></ul></div>
+      <div class="block"><h3>Structure &amp; Access</h3><ul><li>Proper indexed database, easy to find information</li><li>Direct file browsing or via agent, depending on need</li><li>Defined file ingestion process for new data</li></ul></div>
+      <div class="block"><h3>Rollout</h3><ul><li>Start with one brand: find the workflow, test, refine</li><li>Roll the same workflow out to all remaining brands</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">05</span>
+      <div class="trigger-right">
+        <span class="project-title">Advertising Automation</span>
+        <span class="project-sub">Automation</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="note">This project may split into several sub-projects.</div>
+      <div class="block"><h3>Step 1 — MCP Exploration</h3><ul><li>What is possible via Amazon Advertising MCP</li><li>What tools are visible from the console</li><li>What can be automated, document the structure</li></ul></div>
+      <div class="block"><h3>Step 2 — Team Needs</h3><ul><li>Understand what the advertising team expects</li><li>Find quick wins and low hanging fruit</li><li>Prioritise by speed and impact</li></ul></div>
+      <div class="block"><h3>Three Automation Directions</h3><ul><li>Local acceleration: work with downloaded reports, faster. Evaluate bulk file processing.</li><li>Direct changes via MCP: bypass the report cycle entirely</li><li>Templates via MCP: build reusable templates through MCP</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">06</span>
+      <div class="trigger-right">
+        <span class="project-title">Amazon Seller Support Automation</span>
+        <span class="project-sub">Automation</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Problem &amp; Intake</h3><p>A single support case takes ~2 hours. Most of it is wasted time.</p><ul><li>Three fields: Facts / Problem / Target</li><li>Precedent exists: take a snippet, edit if needed, use it</li><li>No precedent: fill the full intake from scratch</li><li>Snippet library grows over time, intake gets faster</li></ul></div>
+      <div class="block"><h3>Agent 1 — Operator</h3><ul><li>Claude in Chrome runs the support chat</li><li>Follows playbooks strictly</li><li>Escalates to human via Slack when stuck</li><li>Operates via Chrome Extension to appear human to Amazon</li></ul></div>
+      <div class="block"><h3>Agent 2 — Analyst</h3><ul><li>Works after each conversation ends</li><li>Analyses transcripts, classifies cases, extracts patterns</li><li>Proposes playbook updates — human approves</li><li>Grows the knowledge base, compiles new cases</li></ul></div>
+      <div class="block"><h3>Tech Stack</h3><ul><li>No custom code required</li><li>Claude in Chrome + Claude Code + Projects + Slack MCP</li><li>Slack as escalation channel and audit log</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">07</span>
+      <div class="trigger-right">
+        <span class="project-title">AI Knowledge Base</span>
+        <span class="project-sub">Knowledge Management</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Content</h3><ul><li>All AI news and developments</li><li>New tools, demos, releases</li><li>Trend tracking</li><li>Reverse engineering of promising tools</li><li>Adaptation to agency needs</li></ul></div>
+      <div class="block"><h3>Source Management</h3><ul><li>Curated list of reliable, high-value sources</li><li>Continuously maintained and updated</li><li>Signal vs noise: keep only what matters</li></ul></div>
+      <div class="block"><h3>Evaluation Criteria</h3><ul><li>Relevant to the agency or not</li><li>Practically applicable</li><li>Trends worth paying attention to</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">08</span>
+      <div class="trigger-right">
+        <span class="project-title">Call Recordings &amp; Transcriptions</span>
+        <span class="project-sub">Infrastructure</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Problem &amp; Solution</h3><p>Current transcription tools are low quality and inaccurate.</p><ul><li>Collect raw audio or video files</li><li>Process with capable tools — raw files preserve full context</li><li>Build a library of client calls and important conversations</li></ul></div>
+      <div class="block"><h3>To Be Determined</h3><ul><li>Audio alone or video required</li><li>Storage requirements per file and at scale</li><li>Simplest possible workflow for each team member</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">09</span>
+      <div class="trigger-right">
+        <span class="project-title">AMZBase Video Creator — Looping Video</span>
+        <span class="project-sub">Tools &amp; Testing</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="block"><h3>Task</h3><ul><li>Test Seedance, accessible via the KIE API</li><li>Test how a looping video is produced from a single starting image used twice</li><li>Evaluate whether the technique works for AMZBase Video Creator</li></ul></div>
+    </div></div></div>
+  </div>
+
+  <div class="project">
+    <div class="trigger" onclick="toggle(this.parentElement)">
+      <span class="num">10</span>
+      <div class="trigger-right">
+        <span class="project-title">OSS Lab — Tech Case Email Subscription</span>
+        <span class="project-sub">Knowledge Management</span>
+      </div>
+      <span class="toggle-btn">+</span>
+    </div>
+    <div class="body"><div class="body-inner"><div class="content">
+      <div class="note">Managed in parallel with the Amazon Knowledge Base (#03).</div>
+      <div class="block"><h3>Task</h3><ul><li>Vanessa Hung (OSS Lab) sends Amazon technical case emails</li><li>Currently on free tier only — need full subscription</li><li>Full cases to be fed into Claude, processed, and information extracted</li></ul></div>
+    </div></div></div>
+  </div>
+
+</main>
+
+<footer>
+  <span>AI Projects — AmzBees</span>
+  <span class="accent">Internal</span>
+</footer>
+
+<script>
+function toggle(project) {
+  const isOpen = project.classList.contains('open');
+  document.querySelectorAll('.project.open').forEach(p => p.classList.remove('open'));
+  if (!isOpen) project.classList.add('open');
+}
+</script>
+</body>
+</html>
